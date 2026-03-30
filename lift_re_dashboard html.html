@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFT R&amp;E Inventory · SY26-27</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0c1a2e;--navy2:#152239;--navy3:#1e3050;
+  --blue:#1d6fb8;--blue-lt:#e8f2fb;--blue-mid:#9ec8ed;
+  --teal:#0d7a6b;--teal-lt:#e4f5f3;--teal-mid:#7dcfc6;
+  --green:#1a6e39;--green-lt:#e8f5ee;--green-mid:#7dcca0;
+  --amber:#8a5300;--amber-lt:#fdf4e3;--amber-mid:#f5c96a;
+  --red:#8c1f1f;--red-lt:#faeaea;--red-mid:#e89090;
+  --purple:#5e2d9e;--purple-lt:#f1ebfc;--purple-mid:#c4a0e8;
+  --gray:#3d4555;--gray-lt:#f4f5f7;--gray-mid:#d2d6de;
+  --text:#1a2132;--text2:#4a5568;--text3:#8896aa;
+  --border:#e2e6ec;--border2:#ccd1db;
+  --bg:#eef0f4;--surface:#fff;--surface2:#f8f9fb;
+  --radius:8px;--radius-sm:5px;
+  --shadow:0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08);
+  --mono:'IBM Plex Mono',monospace;
+}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+
+/* HEADER */
+header{background:var(--navy);color:#fff;padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.hd-left{display:flex;align-items:center;gap:12px}
+.logo{font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:.02em;color:#fff}
+.logo span{color:#5db8e8;opacity:.9}
+.hd-pipe{width:1px;height:18px;background:rgba(255,255,255,.15)}
+.hd-tag{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.04em;text-transform:uppercase}
+.hd-right{display:flex;align-items:center;gap:10px}
+.as-of{font-size:11px;color:rgba(255,255,255,.35);font-family:var(--mono)}
+.badge-tadbp{background:rgba(93,184,232,.15);border:1px solid rgba(93,184,232,.25);color:#5db8e8;font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:3px;letter-spacing:.04em}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;position:sticky;top:54px;z-index:90;box-shadow:var(--shadow)}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:10px 14px 11px;font-family:inherit;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:color .12s}
+.tab:hover{color:var(--text2)}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tc{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;background:var(--blue-lt);color:var(--blue);border-radius:99px;font-size:10px;font-weight:600;font-family:var(--mono)}
+.tab.on .tc{background:var(--blue);color:#fff}
+
+/* MAIN */
+main{padding:20px 24px;max-width:1320px;margin:0 auto}
+.panel{display:none}.panel.on{display:block}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 18px;box-shadow:var(--shadow);border-top:3px solid transparent}
+.kpi.b{border-top-color:var(--blue)}.kpi.t{border-top-color:var(--teal)}.kpi.g{border-top-color:var(--green)}.kpi.a{border-top-color:#c07800}.kpi.p{border-top-color:var(--purple)}
+.kpi-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:5px}
+.kpi-val{font-size:30px;font-weight:600;line-height:1;color:var(--text);font-family:var(--mono)}
+.kpi-val.warn{color:#c07800}.kpi-val.ok{color:var(--green)}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* TWO-COL */
+.two-col{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.col-stack{display:flex;flex-direction:column;gap:14px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:12px;font-weight:600;color:var(--text)}
+.card-sub{font-size:10px;color:var(--text3)}
+.card-body{padding:12px 16px}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f5f8fd}
+.nm{font-weight:500;color:var(--text)}
+.nm .sub{font-size:10px;font-weight:400;color:var(--text2);margin-top:1px}
+.mut{color:var(--text2);font-size:11px}
+.trunc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trunc-sm{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* BADGES */
+.bd{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:2px 7px;border-radius:3px;white-space:nowrap;letter-spacing:.02em}
+.bd-live{background:var(--green-lt);color:var(--green)}
+.bd-build{background:var(--amber-lt);color:var(--amber)}
+.bd-design{background:var(--blue-lt);color:var(--blue)}
+.bd-na{background:var(--gray-lt);color:var(--gray)}
+.bd-covered{background:var(--green-lt);color:var(--green)}
+.bd-gap{background:var(--red-lt);color:var(--red)}
+.bd-flux{background:var(--amber-lt);color:var(--amber)}
+.bd-pending{background:var(--purple-lt);color:var(--purple)}
+.bd-approved{background:var(--teal-lt);color:var(--teal)}
+.bd-tea{background:var(--blue-lt);color:var(--blue)}
+.bd-lift{background:var(--teal-lt);color:var(--teal)}
+.bd-y1{background:var(--navy);color:#fff;font-family:var(--mono);font-size:9px}
+.bd-gray{background:var(--gray-lt);color:var(--text2)}
+
+/* BAR CHART */
+.bar-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}
+.bar-row:last-child{border-bottom:none}
+.bar-lbl{min-width:150px;color:var(--text2);font-size:11px}
+.bar-n{font-weight:600;min-width:20px;text-align:right;font-family:var(--mono);font-size:11px}
+.bar-track{flex:1;height:4px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px}
+
+/* FLAGS */
+.flag{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid var(--border)}
+.flag:last-child{border-bottom:none}
+.flag-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.dot-red{background:var(--red)}.dot-amber{background:#c07800}.dot-blue{background:var(--blue)}.dot-teal{background:var(--teal)}
+.flag-title{font-size:12px;font-weight:500;margin-bottom:2px}
+.flag-desc{font-size:11px;color:var(--text2);line-height:1.55}
+
+/* FULL PANEL */
+.full-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.full-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.filter-bar{display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--surface2)}
+.filter-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+select.flt,input.flt{font-family:inherit;font-size:11px;padding:4px 9px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer}
+select.flt:focus,input.flt:focus{outline:none;border-color:var(--blue-mid)}
+input.flt{flex:1;min-width:140px;max-width:200px}
+.flt-count{font-size:10px;color:var(--text3);margin-left:auto;font-family:var(--mono)}
+
+/* DECISIONS */
+.dec-item{padding:13px 16px;border-bottom:1px solid var(--border)}
+.dec-item:last-child{border-bottom:none}
+.dec-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+.dec-title{font-size:12px;font-weight:600;color:var(--text);flex:1}
+.dec-body{font-size:11px;color:var(--text2);line-height:1.65;margin-bottom:4px}
+.dec-meta{font-size:10px;color:var(--text3);font-family:var(--mono)}
+
+/* ITEMS */
+.item-wording{font-size:12px;color:var(--text);max-width:340px}
+.item-construct{font-size:10px;color:var(--text2);margin-top:2px}
+
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.empty{text-align:center;padding:28px;color:var(--text3);font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-left">
+    <div class="logo">LIFT <span>R&amp;E</span></div>
+    <div class="hd-pipe"></div>
+    <div class="hd-tag">Inventory 2.0 &nbsp;·&nbsp; SY26-27 &nbsp;·&nbsp; Safal Partners</div>
+  </div>
+  <div class="hd-right">
+    <span class="badge-tadbp">TADBP Task 9.6</span>
+    <span class="as-of">March 30, 2026</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" onclick="show('overview',this)">Overview</button>
+  <button class="tab" onclick="show('instruments',this)">Instruments <span class="tc" id="tc-i">45</span></button>
+  <button class="tab" onclick="show('metrics',this)">FOI Metrics <span class="tc" id="tc-m">30</span></button>
+  <button class="tab" onclick="show('items',this)">Items <span class="tc" id="tc-it">99</span></button>
+  <button class="tab" onclick="show('decisions',this)">Open Decisions <span class="tc" id="tc-d"></span></button>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="panel on">
+  <div class="kpi-grid">
+    <div class="kpi b">
+      <div class="kpi-label">Instruments</div>
+      <div class="kpi-val">45</div>
+      <div class="kpi-sub">SY26-27 active</div>
+    </div>
+    <div class="kpi t">
+      <div class="kpi-label">FOI Metrics</div>
+      <div class="kpi-val">30</div>
+      <div class="kpi-sub">Year 1 tracked</div>
+    </div>
+    <div class="kpi g">
+      <div class="kpi-label">Items</div>
+      <div class="kpi-val">99</div>
+      <div class="kpi-sub">Survey &amp; obs items</div>
+    </div>
+    <div class="kpi a">
+      <div class="kpi-label">Metric coverage</div>
+      <div class="kpi-val warn" id="kpi-cov">—</div>
+      <div class="kpi-sub" id="kpi-cov-sub">of 30 with linked instruments</div>
+    </div>
+    <div class="kpi p">
+      <div class="kpi-label">Open decisions</div>
+      <div class="kpi-val warn" id="kpi-dec">—</div>
+      <div class="kpi-sub">Flagged in metric notes</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Instruments snapshot</div>
+        <div class="card-sub">All 45 · SY26-27</div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Instrument name</th><th>Category</th><th>Tier</th><th>Platform</th><th>Linked metrics</th></tr></thead>
+          <tbody id="ov-inst-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-stack">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Metrics by milestone</div></div>
+        <div class="card-body" id="milestone-bars" style="padding:6px 16px 14px"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Attention flags</div></div>
+        <div style="padding:0 16px" id="flag-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTRUMENTS -->
+<div id="tab-instruments" class="panel">
+  <div class="full-card">
+    <div class="full-head">
+      <div><div class="card-title">All instruments</div><div class="card-sub">SY26-27 · LIFT R&amp;E Inventory 2.0 · Base: appGwGSgGA45cn4zx</div></div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-lbl">Filter</span>
+      <select class="flt" id="i-cat" onchange="filterI()"><option value="">All categories</option></select>
+      <select class="flt" id="i-tier" onchange="filterI()"><option value="">All tiers</option><option>Approved Provider</option><option>School System</option><option>TEA</option></select>
+      <select class="flt" id="i-plat" onchange="filterI()"><option value="">All platforms</option></select>
+      <select class="flt" id="i-window" onchange="filterI()"><option value="">All windows</option><option>BOY</option><option>MOY</option><option>EOY</option><option>Ongoing</option></select>
+      <input class="flt" id="i-search" placeholder="Search instruments…" oninput="filterI()">
+      <span class="flt-count" id="i-count"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Instrument name</th><th>Category</th><th>Tier</th><th>Platform</th><th>Window</th><th>Admin by</th><th>Year intro.</th><th>Linked metrics</th><th>Sub-workstream</th></tr></thead>
+        <tbody id="inst-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div id="tab-metrics" class="panel">
+  <div class="full-card">
+    <div class="full-head">
+      <div><div class="card-title">FOI Metrics — coverage map</div><div class="card-sub">30 metrics · SY26-27 Year 1 · TADBP Task 9.6</div></div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-lbl">Filter</span>
+      <select class="flt" id="m-milestone" onchange="filterM()"><option value="">All milestones</option></select>
+      <select class="flt" id="m-toa" onchange="filterM()"><option value="">All ToA tiers</option></select>
+      <select class="flt" id="m-type" onchange="filterM()"><option value="">TEA &amp; LIFT</option><option value="TEA">TEA</option><option value="LIFT">LIFT</option></select>
+      <select class="flt" id="m-cov" onchange="filterM()"><option value="">All coverage</option><option value="covered">✓ Covered</option><option value="gap">⚠ No instrument</option></select>
+      <select class="flt" id="m-y1" onchange="filterM()"><option value="">All</option><option value="true">Year 1 only</option></select>
+      <input class="flt" id="m-search" placeholder="Search metrics…" oninput="filterM()">
+      <span class="flt-count" id="m-count"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Y1</th><th>Metric tagline</th><th>Full statement</th><th>Milestone</th><th>ToA tier</th><th>Type</th><th>Linked instruments</th><th>Coverage</th><th>Decision status</th></tr></thead>
+        <tbody id="met-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ITEMS -->
+<div id="tab-items" class="panel">
+  <div class="full-card">
+    <div class="full-head">
+      <div><div class="card-title">Survey &amp; instrument items</div><div class="card-sub">99 items · SY26-27 · Wording stability tracking</div></div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-lbl">Filter</span>
+      <select class="flt" id="it-stab" onchange="filterIt()"><option value="">All stability</option><option>Stable</option><option>New</option><option>Revised</option></select>
+      <select class="flt" id="it-inst" onchange="filterIt()"><option value="">All instruments</option></select>
+      <select class="flt" id="it-construct" onchange="filterIt()"><option value="">All constructs</option></select>
+      <select class="flt" id="it-qtype" onchange="filterIt()"><option value="">All question types</option></select>
+      <input class="flt" id="it-search" placeholder="Search item wording…" oninput="filterIt()">
+      <span class="flt-count" id="it-count"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Instrument</th><th>Item wording</th><th>Construct / Index</th><th>Question type</th><th>Stability</th></tr></thead>
+        <tbody id="item-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DECISIONS -->
+<div id="tab-decisions" class="panel">
+  <div class="full-card">
+    <div class="full-head">
+      <div><div class="card-title">Open decisions &amp; notes</div><div class="card-sub">Extracted from FOI Metrics (notes field) and Instrument notes · SY26-27</div></div>
+    </div>
+    <div id="dec-list"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA — BAKED IN FROM AIRTABLE v2 (appGwGSgGA45cn4zx)
+//  Pulled March 30, 2026
+// ═══════════════════════════════════════════
+
+const INSTRUMENTS = [
+  {id:"rec174YqTevfpHGlo",name:"LIFT AP Registration Portal",cat:"Registration",tier:"Approved Provider",platform:"Qualtrics",window:["BOY"],freq:"One-Time",by:"Safal",year:"SY25-26",active:true,workstream:"District Engagement: LEA & AP Communications",notes:"AP enrollment and registration; supports training attendance metrics",metrics:[]},
+  {id:"rec27zMAzCZuy9IG7",name:"LIFT RLA Classroom Observation Tool (V9)",cat:"Observation Tool",tier:"Approved Provider",platform:"TEA IIA",window:["Ongoing"],freq:"Ongoing/Recurring",by:"External Vendor",year:"SY26-27",active:true,workstream:"Observation & Feedback",notes:"Two lesson-type tracks: Comprehension and K-3 Foundational Skills. Indicators rated 1–4.",metrics:["O/F System Proficiency","O/F Fidelity: Observation Completion","Instructional Quality: Lesson Quality","Instructional Quality: Teacher Growth"]},
+  {id:"rec2Cxc2p5QpzrRlA",name:"MOY DC/CC Survey",cat:"Survey",tier:"School System",platform:"Qualtrics",window:["EOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Data Analytics & Program Management",notes:"Confirm final items with PLC and O&F teams",metrics:[]},
+  {id:"rec2g0pOWqKy2bblA",name:"RBIS Portfolio RESUBMISSION V2",cat:"Deliverable Form",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"rec5lQy702qkEl3gv",name:"RBIS Exit Ticket (Math)",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"rec6GvHEqylsqDMPe",name:"LIFT Initial Training Day 3 Exit Ticket",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"rec7Wl7rfgNFONxlJ",name:"BOY DC/CC Survey",cat:"Survey",tier:"Approved Provider",platform:"Qualtrics",window:["BOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Data Analytics & Program Management",notes:"Confirm final items with PLC and O&F teams",metrics:[]},
+  {id:"rec94Dt01ljzp3j2V",name:"Aprendizaje Bluebonnet SLAR Product Training",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recA77JTyogaCdynK",name:"RBIS Certification Pathway Portfolio Submission Scoring V2",cat:"Scoring Rubric",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"recE6K9WTjSti6GfK",name:"LIFT New Hire DC/CC Orientation Day 3",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recIDIcTaHV7FSyLD",name:"LIFT New Hire DC/CC Orientation Day 2",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recIGOwCOWvqigXVN",name:"DC/CC U Exit Ticket March Day 2",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY26-27",active:true,workstream:"LIFT Lead University",notes:"DC/CC University March session Day 2",metrics:["AP Training Attendance","AP Support Satisfaction"]},
+  {id:"recIk3c4U3GZ84wHM",name:"DC/CC U Exit Ticket April",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recJ8eBbpvOWB1sFb",name:"Instructional Insights App (IIA)",cat:"External Source",tier:"School System",platform:"TEA IIA",window:["Ongoing"],freq:"Bi-weekly",by:"External Vendor",year:"SY25-26",active:true,workstream:"Observation & Feedback",notes:"Previously called MID. TEA-owned platform for classroom observation data, dashboards, and teacher action steps. Data access agreement pending.",metrics:["O/F System Proficiency","O/F Fidelity: Observation Completion","O/F Fidelity: Calibration Completion","Coaching Fidelity","Instructional Quality: Lesson Quality","Instructional Quality: Teacher Growth"]},
+  {id:"recL1aWkNs5OfAfgK",name:"LIFT Initial Training Day 1 Exit Ticket",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recLr2IQC4B4Wk2Kn",name:"LIFT Approved Provider Kickoff and LIFT Lead AP Kickoff",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["BOY"],freq:"One-Time",by:"Safal",year:"SY26-27",active:true,workstream:"LIFT Lead University",notes:"Airtable data view link TBD",metrics:["AP Training Attendance"]},
+  {id:"recLwAYp2OhLWpJSO",name:"LIFT School System Enrollment",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recNownAwD6zszkYd",name:"Math RBIS Refinement",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Throughout Year"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"recPXML3dazCE4res",name:"DC/CC U Exit Ticket March Day 1",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY26-27",active:true,workstream:"LIFT Lead University",notes:"DC/CC University March session Day 1",metrics:["AP Training Attendance"]},
+  {id:"recRYiosFqpjc7uWA",name:"EOY District Leader Survey",cat:"Survey",tier:"School System",platform:"Qualtrics",window:["EOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Data Analytics & Program Management",notes:"AP support satisfaction items included",metrics:[]},
+  {id:"recShc5PdgdViUzD0",name:"EOY DC/CC Survey",cat:"Survey",tier:"Approved Provider",platform:"Qualtrics",window:["EOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Data Analytics & Program Management",notes:"Confirm final items with PLC and O&F teams",metrics:[]},
+  {id:"recSo0jXdrtZGqU5t",name:"EMAT Materials Tracking",cat:"External Source",tier:"School System",platform:"External / TEA System",window:["BOY"],freq:"Annual",by:"TEA",year:"SY25-26",active:true,workstream:"Systems & Strategies",notes:"EMAT will be less representative over time — plan alternate method",metrics:["Materials Readiness"]},
+  {id:"recVuS0FKIAM6pQI9",name:"RBIS Exit Ticket (RLA)",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"recWE0IgjKvLgbFSP",name:"RBIS Portfolio Submission V2",cat:"Deliverable Form",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"recWi4fudtVuL7YJM",name:"PLC Observation Form",cat:"Observation Tool",tier:"School System",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"",by:"Safal",year:"SY26-27",active:true,workstream:"PLCs",notes:"Windows Sept–Dec and Jan–Apr; confirm rubric with PLC team",metrics:["PLC System Proficiency","PLC Quality"]},
+  {id:"recX5WYTwB606PCuI",name:"Asynchronous RBIS Non-Cert Pathway: Math Post-Training Survey",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"recYfhvXfXpxu4T4y",name:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Per training event",by:"Safal",year:"SY26-27",active:true,workstream:"Instructional Delivery: Product Trainings",notes:"",metrics:["Required Trainings: Product Training"]},
+  {id:"reca0i062WWru2jZ5",name:"LIFT Initial Training Day 2 Exit Ticket",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recb3THM2Uy96x6WR",name:"PM Routines Survey",cat:"Survey",tier:"School System",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Monthly",by:"Safal",year:"SY26-27",active:true,workstream:"Performance Management",notes:"Confirm survey content with PM team (Ali/Becca by 2026-03-19)",metrics:["PM Systems Routine Fidelity"]},
+  {id:"rece08xvZTyYRXwvm",name:"LIFT Lead U Exit Ticket March",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recl7F6hfCNo32AAk",name:"LIFT New Hire DC/CC Orientation Day 5",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recmAov5yQEpZ6kSK",name:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Per training event",by:"Safal",year:"SY26-27",active:true,workstream:"Instructional Delivery: Product Trainings",notes:"",metrics:["Required Trainings: Product Training"]},
+  {id:"recmFGUIIea5XXq8j",name:"LIFT New Hire DC/CC Orientation Day 4",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recoPWf4hPmWCj5sq",name:"Deliverable Submission Form",cat:"Deliverable Form",tier:"School System",platform:"Qualtrics",window:["Ongoing"],freq:"",by:"Safal",year:"SY25-26",active:true,workstream:"District Engagement: LEA & AP Communications",notes:"HUB INSTRUMENT — LASO Cycle 4 Submission Form. Qualtrics form with branching logic routing all AP deliverable submissions.",metrics:["LEA Deliverable Submissions","LEA Contract Completion","Needs Assessment Completion","Bluebonnet Adoption","AP Deliverable Submission"]},
+  {id:"recpJhvXajAAEc1T9",name:"LIFT Math Classroom Observation Tool (V9)",cat:"Observation Tool",tier:"Approved Provider",platform:"TEA IIA",window:["Ongoing"],freq:"Ongoing/Recurring",by:"External Vendor",year:"SY26-27",active:true,workstream:"Observation & Feedback",notes:"Single lesson-type track. Indicators rated 1–4.",metrics:["O/F System Proficiency","O/F Fidelity: Observation Completion","Instructional Quality: Lesson Quality","Instructional Quality: Teacher Growth"]},
+  {id:"recpbNJaorGJBUZHv",name:"LIFT Content Agnostic Classroom Observation Tool (V9)",cat:"Observation Tool",tier:"Approved Provider",platform:"TEA IIA",window:["Ongoing"],freq:"Ongoing/Recurring",by:"External Vendor",year:"SY26-27",active:true,workstream:"Observation & Feedback",notes:"Used for non-RBIS content observations (e.g., SLAR). Collected via TEA IIA.",metrics:["O/F System Proficiency","O/F Fidelity: Observation Completion","Instructional Quality: Lesson Quality","Instructional Quality: Teacher Growth"]},
+  {id:"recpvrnWrfU5JkWfP",name:"LIFT New Hire DC/CC Orientation Day 1",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recqCqn6elyqmEy7T",name:"Needs Assessment",cat:"Deliverable Form",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Ongoing/Recurring",by:"Safal",year:"SY25-26",active:true,workstream:"",notes:"",metrics:[]},
+  {id:"recrJWwVMMDpLIHvJ",name:"Asynchronous RBIS Non-Cert Pathway: RLA Post-Training Survey",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["Ongoing"],freq:"Per training event",by:"Safal",year:"SY25-26",active:true,workstream:"RBIS",notes:"",metrics:["Required Trainings: RBIS"]},
+  {id:"recrwvuXptWXpYUc1",name:"STAAR Data (TEA Internal)",cat:"External Source",tier:"TEA",platform:"TEA Internal",window:["EOY"],freq:"Annual",by:"TEA",year:"SY25-26",active:true,workstream:"Data Analytics & Program Management",notes:"Analyzed by TEA Internal R&E; Safal receives aggregate outputs",metrics:["STAAR: Proficiency Growth","STAAR: A-F Rating Movement"]},
+  {id:"recs1Q5EHh81RRC4b",name:"AP Support Satisfaction Survey (DC/CC)",cat:"Survey",tier:"Approved Provider",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"LIFT Lead Supports",notes:"",metrics:["AP Support Satisfaction"]},
+  {id:"rect9DV854A5249zX",name:"Master Schedule Collection / Deliverable Form",cat:"Deliverable Form",tier:"School System",platform:"Deliverable Submission Form",window:["BOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Systems & Strategies",notes:"",metrics:["Schedule Readiness / Protected Time"]},
+  {id:"rec0jmEMPcZwaVf9o",name:"MOY District Leader Survey",cat:"Survey",tier:"School System",platform:"Qualtrics",window:["MOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Data Analytics & Program Management",notes:"",metrics:[]},
+  {id:"recyUq3zeOoRueTEu",name:"BOY District Leader Survey",cat:"Survey",tier:"School System",platform:"Qualtrics",window:["BOY"],freq:"Annual",by:"Safal",year:"SY26-27",active:true,workstream:"Data Analytics & Program Management",notes:"Confirm final items with PLC and O&F teams",metrics:[]},
+  {id:"reczAIREKQM2uVdSg",name:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",cat:"Exit Ticket",tier:"Approved Provider",platform:"Qualtrics",window:["BOY","MOY","EOY"],freq:"Per training event",by:"Safal",year:"SY26-27",active:true,workstream:"Instructional Delivery: Product Trainings",notes:"",metrics:["Required Trainings: Product Training"]}
+];
+
+const METRICS = [
+  {id:"rec4Yv7hM4a6t9aRk",tagline:"Required Trainings: RBIS",full:"% of teachers, leaders, and APs completing program-required RBIS trainings by required deadlines.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:["RBIS Exit Ticket (Math)","RBIS Exit Ticket (RLA)","Math RBIS Refinement","Asynchronous RBIS Non-Cert Pathway: RLA Post-Training Survey","RBIS Portfolio Submission V2","RBIS Portfolio RESUBMISSION V2","RBIS Certification Pathway Portfolio Submission Scoring V2","Asynchronous RBIS Non-Cert Pathway: Math Post-Training Survey"],notes:"APPROVED 3/26: Collect via AP calendar submission + BOY/MOY/EOY LIFT Submission yes/partial/no per training type. 3.25.26: Will be LIFT-only."},
+  {id:"recbNPRn8iA8sHQO3",tagline:"Required Trainings: Product Training",full:"% of teachers, leaders, and APs completing program-required Bluebonnet Learning Product Training by required deadlines.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:["K-5 RLA Bluebonnet Learning Product Training Exit Ticket","K-5 Math Bluebonnet Learning Product Training Exit Ticket","Secondary Math Bluebonnet Learning Product Training Exit Ticket"],notes:"APPROVED 3/26: Same collection approach as RBIS. Open: Kyle & Gloria to confirm what questions live on deliverable submission form vs. the Scott form."},
+  {id:"rectroxTXqT2IqZMF",tagline:"Required Trainings: PLCs",full:"% of teachers, leaders, and APs completing program-required PLC training by required deadlines.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:[],notes:"APPROVED 3/26: Same collection approach as RBIS row. AP calendar submission + BOY/MOY/EOY LIFT Submission."},
+  {id:"recZJdZv9nCbMbRBc",tagline:"Required Trainings: Observation & Feedback",full:"% of teachers, leaders, and APs completing program-required O&F training by required deadlines.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:[],notes:"APPROVED 3/26: Same collection approach as RBIS row. AP calendar submission + BOY/MOY/EOY LIFT Submission."},
+  {id:"recUtSzso6s1WwyE1",tagline:"Required Trainings: Performance Management Routines",full:"% of teachers, leaders, and APs completing program-required PM Routines training by required deadlines.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:[],notes:"APPROVED 3/26: Same collection approach as RBIS row. AP calendar submission + BOY/MOY/EOY LIFT Submission."},
+  {id:"recWvcwfIJHCIeqf3",tagline:"Schedule Readiness / Protected Time",full:"% of campus master schedules including required PLC/protected time and instructional minutes consistent with HQIM requirements.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:["Master Schedule Collection / Deliverable Form"],notes:"STAMPED 3/26: Use Critical Data Points on the Needs Assessment (165-day calendar and protected time for lesson planning)."},
+  {id:"recOJAmXgkfL8CNVx",tagline:"IIA Dashboard Access",full:"% of campuses/districts with IIA Dashboard access fully completed.",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:[],notes:"APPROVED 3/26: On BOY/MOY/EOY LIFT Submission. Open: Shachi to confirm whether getting data from IIA API is possible."},
+  {id:"recnyyLmMwE9Zsvne",tagline:"Materials Readiness",full:"% of classrooms and teachers with Bluebonnet Learning materials fully onboarded (print + digital).",milestone:"Preparation Milestones",toa:"1. Leadership & Vision",type:"TEA",y1:true,instruments:["EMAT Materials Tracking"],notes:"APPROVED 3/26: On BOY/MOY LIFT Submission. EMAT first pass + Deliverable Submission form. EMAT will become less representative over time."},
+  {id:"recdxEvF4ercrw7f2",tagline:"LEA Deliverable Submissions",full:"% of LEAs with required deliverables submitted through the grant cycle.",milestone:"LEA Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["Deliverable Submission Form"],notes:"APPROVED 3/26: No new data collection needed — aggregate from Deliverable Submission Form. Open: confirm full list with Gloria."},
+  {id:"recnuxNpYFjEpoDsd",tagline:"LEA Contract Completion",full:"% of LEAs completing the AP contract process on time (April 1 deadline).",milestone:"LEA Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["Deliverable Submission Form"],notes:"APPROVED 3/26: Done — already a contract submission process in place via LIFT Submission Form."},
+  {id:"recrnTO9dPkYiv15r",tagline:"Needs Assessment Completion",full:"% of LEAs who have completed their Needs Assessment and Action Plan on time (June deadline).",milestone:"LEA Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["Deliverable Submission Form"],notes:"APPROVED 3/26: Done — already a submission process in place via LIFT Submission Form."},
+  {id:"recB0DiYKD4LdJisC",tagline:"Bluebonnet Adoption",full:"% of LEAs planning/continuing implementation of Bluebonnet Learning materials in SY27-28.",milestone:"LEA Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["Deliverable Submission Form"],notes:"APPROVED 3/26: Continuation Funding Application or MOY/EOY LIFT Submission. Open: confirm how to pull from continuous funding application."},
+  {id:"recnIpiHjKKh4osHV",tagline:"AP Training Attendance",full:"% of active Approved Providers attending required LIFT U and DCU/CCU sessions.",milestone:"AP Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["DC/CC U Exit Ticket March Day 2","DC/CC U Exit Ticket March Day 1","LIFT Approved Provider Kickoff and LIFT Lead AP Kickoff"],notes:"APPROVED 3/26: No new collection needed — already gathered via exit tickets."},
+  {id:"recVQ6tPwbR17uQX0",tagline:"AP Deliverable Submission",full:"% of Approved Providers submitting required deliverables through the grant cycle on time.",milestone:"AP Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["Deliverable Submission Form"],notes:"APPROVED 3/26: No new collection needed — already gathered via deliverable submission form. Action: Come up with mile markers."},
+  {id:"recfBE8KYFpl9AndV",tagline:"AP Support Satisfaction",full:"% of LIFT DCs and CCs who agree/strongly agree that APs have the tools and data needed to support effective HQIM implementation.",milestone:"AP Milestones",toa:"1. Leadership & Vision",type:"LIFT",y1:true,instruments:["DC/CC U Exit Ticket March Day 2","AP Support Satisfaction Survey (DC/CC)"],notes:"APPROVED 3/26: DC/CC U Exit Ticket will ask a question for this metric. Also added to BOY/MOY/EOY grant survey schedule."},
+  {id:"recISk4ZvucwTlG7o",tagline:"O/F System Proficiency",full:"% of LIFT campuses demonstrating proficient or exemplary for Observation & Feedback systems.",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"LIFT",y1:true,instruments:["Instructional Insights App (IIA)","LIFT RLA Classroom Observation Tool (V9)","LIFT Math Classroom Observation Tool (V9)","LIFT Content Agnostic Classroom Observation Tool (V9)"],notes:"APPROVED 3/26: On BOY/MOY/EOY LIFT Submission — question answered per campus."},
+  {id:"rect4qCYQAjkv9ie2",tagline:"O/F Fidelity: Observation Completion",full:"% of classroom observations completed bi-weekly (per campus/teacher).",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"TEA",y1:true,instruments:["Instructional Insights App (IIA)","LIFT RLA Classroom Observation Tool (V9)","LIFT Math Classroom Observation Tool (V9)","LIFT Content Agnostic Classroom Observation Tool (V9)"],notes:"IN FLUX (3/26): May need to adjust this metric so we can gather the measure from the IIA. Open: Confirm IIA data access mechanism for Safal."},
+  {id:"recKQY7pb40ZTu8RL",tagline:"O/F Fidelity: Calibration Completion",full:"% of calibration walkthroughs completed (per campus/AP).",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"TEA",y1:false,instruments:["Instructional Insights App (IIA)"],notes:"IN FLUX (3/26): Calibration workstream raised this may not live in the IIA. Year 1 tracking uncertain pending IIA data access clarity."},
+  {id:"reclMFl46xV0hjaxR",tagline:"Coaching Fidelity",full:"% of teacher action steps completed (as documented in IIA).",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"TEA",y1:false,instruments:["Instructional Insights App (IIA)"],notes:"IN FLUX (3/26): Collection via IIA. Data access and sharing agreement requirements pending. Year 1 tracking uncertain."},
+  {id:"recGCOwo5Pa5tgedc",tagline:"PLC System Proficiency",full:"% of LIFT campuses demonstrating proficient or exemplary for PLC systems.",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"LIFT",y1:true,instruments:["PLC Observation Form"],notes:"APPROVED 3/26: On BOY/MOY/EOY LIFT Submission — question answered per campus."},
+  {id:"recCjOrwU97BCzrNt",tagline:"PLC Quality",full:"% of PLCs meeting/exceeding rubric criteria (planning, student work analysis, instructional practice).",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"LIFT",y1:true,instruments:["PLC Observation Form"],notes:"APPROVED 3/26: PLC Observation Form (windows Sept–Dec, Jan–Apr). X number of PLCs rated per campus. Open: Feedback on current draft from CMM."},
+  {id:"reczFnG6tT5CPiB6f",tagline:"PM Systems Routine Fidelity",full:"% of monthly and BOY/MOY/EOY performance management routines completed on time by campus.",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"TEA",y1:true,instruments:["PM Routines Survey"],notes:"APPROVED 3/26: Will live in PM Routines Cross-team form. 3.25.26: LIFT-only."},
+  {id:"recRuDfdIbmBWoIzs",tagline:"Instructional Quality: Lesson Quality",full:"% of classrooms delivering high-quality lessons bi-weekly (as rated via classroom observation tool in IIA).",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"TEA",y1:true,instruments:["Instructional Insights App (IIA)","LIFT RLA Classroom Observation Tool (V9)","LIFT Math Classroom Observation Tool (V9)","LIFT Content Agnostic Classroom Observation Tool (V9)"],notes:"APPROVED 3/26: Gathered via IIA. A link to the IIA will be added to the LIFT Dashboard. Open: Confirm data export/API access from IIA for Safal use."},
+  {id:"rec7QsvsHYtS98E8d",tagline:"Instructional Quality: Teacher Growth",full:"% of teachers demonstrating growth on classroom observations over time (as measured via IIA).",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"TEA",y1:true,instruments:["Instructional Insights App (IIA)","LIFT RLA Classroom Observation Tool (V9)","LIFT Math Classroom Observation Tool (V9)","LIFT Content Agnostic Classroom Observation Tool (V9)"],notes:"APPROVED 3/26: Gathered via IIA. Open: Data access agreement for teacher-level data from IIA."},
+  {id:"recxh7naATSqfcgZw",tagline:"O/F Quality",full:"% of campus O/F coaching meetings meeting rubric quality criteria.",milestone:"LIFT Outcomes Milestones",toa:"2. Implementation Quality",type:"LIFT",y1:false,instruments:[],notes:"OPEN (3/26): No collection method determined yet. Pending O&F workstream decision on rubric and collection approach."},
+  {id:"recHmbFsqa6MDLUf5",tagline:"STAAR: Proficiency Growth",full:"% of students scoring at 'Meets Grade Level' or higher; year-over-year increases.",milestone:"Student Achievement Milestones",toa:"3. Student Learning",type:"TEA",y1:true,instruments:["STAAR Data (TEA Internal)"],notes:"APPROVED 3/26: Data from STAAR (state-reported by TEA). TEA Internal R&E team handles STAAR analysis. Earliest submission: Spring 2026."},
+  {id:"rec2u0b5QzWSDspjZ",tagline:"STAAR: A-F Rating Movement",full:"% of LIFT campuses moving up at least 1 A-F letter rating (SI and TSL relevant).",milestone:"Student Achievement Milestones",toa:"3. Student Learning",type:"TEA",y1:true,instruments:["STAAR Data (TEA Internal)"],notes:"APPROVED 3/26: Data from STAAR. SI and TSL relevant; applicable to LIFT campuses."},
+  {id:"recptrFuRtEG5wDZU",tagline:"CBAs: Proficiency",full:"% of students scoring proficient or above on curriculum-based assessments (end-of-unit).",milestone:"Student Achievement Milestones",toa:"3. Student Learning",type:"TEA",y1:false,instruments:[],notes:"PENDING: Phased approach — pilot with 5 districts targeting Spring 2027."},
+  {id:"recrUf3JF9Y9sg7i2",tagline:"Benchmarks/Interims: Proficiency",full:"% of students scoring proficient or above on MOY and EOY benchmark/interim assessments.",milestone:"Student Achievement Milestones",toa:"3. Student Learning",type:"TEA",y1:false,instruments:[],notes:"PENDING: Collection method TBD. TEA hold: more guidance to come."},
+  {id:"recGLb5rTnToAhGfr",tagline:"Benchmarks/Interims: Growth",full:"% of students meeting growth goals on MOY and EOY benchmark/interim assessments.",milestone:"Student Achievement Milestones",toa:"3. Student Learning",type:"TEA",y1:true,instruments:[],notes:"PENDING: Growth goal definition and calculation method TBD. TEA hold: more guidance to come."}
+];
+
+const ITEMS = [
+  {inst:"DC/CC U Exit Ticket March Day 2",wording:"Content in today's training was presented in a clear and engaging way.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"DC/CC U Exit Ticket March Day 2",wording:"Today's training effectively supported my understanding of how to conduct the LIFT AP Needs Assessment.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"DC/CC U Exit Ticket March Day 2",wording:"How likely are you to recommend this training?",stability:"Stable",construct:"AP Engagement",qtype:"NPS Rating"},
+  {inst:"DC/CC U Exit Ticket March Day 2",wording:"Today's session made me feel supported by TEA through its training and program resources for Observation and Feedback.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"DC/CC U Exit Ticket March Day 1",wording:"How likely are you to recommend this training?",stability:"Stable",construct:"AP Engagement",qtype:"NPS Rating"},
+  {inst:"DC/CC U Exit Ticket March Day 1",wording:"Content in today's training was presented in a clear and engaging way.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"DC/CC U Exit Ticket March Day 1",wording:"Today's training was effective at building understanding of how to collect and review Needs Assessment artifacts and use the Needs Assessment tool.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"DC/CC U Exit Ticket March Day 1",wording:"Today's session made me feel supported by TEA through its training and program resources for Needs Assessment.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"LIFT AP Registration Portal",wording:"Please select your Approved Provider from the drop-down below.",stability:"Stable",construct:"AP Participant Profile",qtype:"Dropdown Selection"},
+  {inst:"LIFT AP Registration Portal",wording:"Please select your LIFT Role(s) from the list below.",stability:"Stable",construct:"AP Participant Profile",qtype:"Dropdown Selection"},
+  {inst:"LIFT Approved Provider Kickoff and LIFT Lead AP Kickoff",wording:"The LIFT AP Kickoff was high quality.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"LIFT Approved Provider Kickoff and LIFT Lead AP Kickoff",wording:"The LIFT AP Kickoff was effective in preparing me to support LEAs in implementing HQIM.",stability:"Stable",construct:"AP Engagement",qtype:"6-point Agreement Scale"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"Which of the following is true about Bluebonnet Learning instructional materials?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"True or False: The Bluebonnet Learning instructional materials are designed to support all students during Tier 1 instruction.",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"What are the four components of a Bluebonnet Learning K-5 Math Lesson?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"Imagine you are looking for information on how to implement Sprints…",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"A teacher you support is looking for detailed information on the Module and Lesson structure of Bluebonnet Learning K-5 Math and how to implement Sprints. Where would you direct this teacher?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"To what extent do you agree: The K-5 Math Bluebonnet Learning Instructional Materials Training is effective in preparing me to support LEAs implementing K-5 Math Bluebonnet Learning.",stability:"Stable",construct:"AP Capacity: Products",qtype:"6-point Agreement Scale"},
+  {inst:"K-5 Math Bluebonnet Learning Product Training Exit Ticket",wording:"How likely are you to recommend the K-5 Math Bluebonnet Learning Instructional Materials Training?",stability:"Stable",construct:"AP Capacity: Products",qtype:"NPS Rating"},
+  {inst:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",wording:"The Bluebonnet K-5 RLA instructional materials have two different strands of instruction. What are they called?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",wording:"True or False: The Bluebonnet Learning instructional materials are designed to support all students during Tier 1 instruction.",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",wording:"A brand-new teacher will be implementing Bluebonnet Learning K-5 RLA this year. Which resource will help them understand the program structure, design, and instructional approach?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",wording:"How long are integrated lessons in Grades 4 and 5?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",wording:"To what extent do you agree: The K-5 RLA Bluebonnet Learning Instructional Materials Training is effective in preparing me to support LEAs implementing K-5 RLA Bluebonnet Learning.",stability:"Stable",construct:"AP Capacity: Products",qtype:"6-point Agreement Scale"},
+  {inst:"K-5 RLA Bluebonnet Learning Product Training Exit Ticket",wording:"How likely are you to recommend the K-5 RLA Bluebonnet Learning Instructional Materials Training?",stability:"Stable",construct:"AP Capacity: Products",qtype:"NPS Rating"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"Which of the following is true about Bluebonnet Learning instructional materials?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"True or False: The Bluebonnet Learning instructional materials are designed to support all students during Tier 1 instruction.",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"Which of the following is NOT true about Bluebonnet Learning Secondary Mathematics?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"What does strong facilitation of the Learning Together lesson model look like in Bluebonnet Learning Secondary Mathematics?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"What is the purpose of Learning Individually?",stability:"Stable",construct:"AP Capacity: Products",qtype:"Multiple Choice"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"To what extent do you agree: The Secondary Math Bluebonnet Learning Instructional Materials Training is effective in preparing me to support LEAs.",stability:"Stable",construct:"AP Capacity: Products",qtype:"6-point Agreement Scale"},
+  {inst:"Secondary Math Bluebonnet Learning Product Training Exit Ticket",wording:"How likely are you to recommend the Secondary Math Bluebonnet Learning Instructional Materials Training?",stability:"Stable",construct:"AP Capacity: Products",qtype:"NPS Rating"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Lesson Type",stability:"New",construct:"Learning Environment",qtype:"Dropdown Selection"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Classroom Management: Students follow expectations with positive teacher reinforcements.",stability:"New",construct:"Learning Environment",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Routines: Students execute transitions, routines, and procedures in an efficient manner that maximizes instructional time.",stability:"New",construct:"Learning Environment",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Explicit Model: The teacher explicitly models and thinks aloud comprehension strategies using complex, grade-level text(s).",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Questions & Tasks: The teacher uses rigorous, meaningful, grade-level questions and tasks that build students' knowledge of the text.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Academic Language: The teacher uses words, phrases, and sentences within the text that matter most to build students' vocabulary.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Frequent Practice: The teacher provides frequent opportunities for practice using multiple engagement strategies.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Breadth of Practice: All students are engaged in the practice required for mastery in ways that reveal their thinking.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Depth of Practice: Students do the cognitive work of the lesson at the depth required for mastery.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Explicit Model: The teacher explicitly models grade-level foundational skill(s), making the process clear.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Academic Language: The teacher uses accurate and precise phonics language during instruction.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Checks for Understanding: The teacher deliberately checks for understanding through questioning, student work tasks, and formative assessments.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Monitoring: The teacher actively monitors students by circulating the classroom and checking for understanding.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Responding: The teacher makes immediate adjustments in response to student learning.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Praise: Observer records specific, strengths-based praise to share with the teacher.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Area of Growth: Observer identifies the primary area of growth for the teacher, rooted in observation evidence.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Previous Action Step: Observer selects the action step assigned to the teacher at the prior observation.",stability:"New",construct:"Post-Observation",qtype:"Dropdown Selection"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Next Action Step: Observer selects the action step to assign to the teacher at this observation.",stability:"New",construct:"Post-Observation",qtype:"Dropdown Selection"},
+  {inst:"LIFT RLA Classroom Observation Tool (V9)",wording:"Observation Notes: Observer records evidence and notes gathered during the observation.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Classroom Management: Students follow expectations with positive teacher reinforcements.",stability:"New",construct:"Learning Environment",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Routines: Students execute transitions, routines, and procedures in an efficient manner that maximizes instructional time.",stability:"New",construct:"Learning Environment",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Explicit Model: The teacher explicitly models mathematical reasoning by thinking aloud.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Questions & Tasks: The teacher uses effective questions and tasks that intentionally target all aspects of rigor.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Academic Language: The teacher uses accurate and precise mathematical language in explanations.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Pacing: The teacher maintains appropriate pacing aligned to the purpose of the planned lesson.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Frequent Practice: The teacher provides frequent opportunities for practice using multiple engagement strategies.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Breadth of Practice: All students are engaged in the practice required for mastery in ways that reveal their thinking.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Depth of Practice: Students do the cognitive work of the lesson at the depth required for mastery.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Checks for Understanding: The teacher deliberately checks for understanding throughout the lesson.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Monitoring: The teacher actively monitors student work by circulating the classroom.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Responding: The teacher makes adjustments in response to student learning.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Praise: Observer records specific, strengths-based praise to share with the teacher.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Area of Growth: Observer identifies the primary area of growth for the teacher.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Previous Action Step: Observer selects the action step assigned at the prior observation.",stability:"New",construct:"Post-Observation",qtype:"Dropdown Selection"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Next Action Step: Observer selects the action step to assign at this observation.",stability:"New",construct:"Post-Observation",qtype:"Dropdown Selection"},
+  {inst:"LIFT Math Classroom Observation Tool (V9)",wording:"Observation Notes: Observer records evidence and notes gathered during the observation.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Classroom Management: Students follow expectations with positive teacher reinforcements.",stability:"New",construct:"Learning Environment",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Routines: Students execute transitions, routines, and procedures efficiently.",stability:"New",construct:"Learning Environment",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Explicit Model: The teacher explicitly models and thinks aloud grade-level strategies.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Questions & Tasks: The teacher uses rigorous, meaningful, grade-level questions and tasks that build students' understanding.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Academic Language: The teacher uses precise academic and content language.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Pacing: The teacher maintains appropriate pacing aligned to the purpose of the planned lesson.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Frequent Practice: The teacher provides frequent opportunities for practice using multiple engagement strategies.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Breadth of Practice: All students are engaged in the practice required for mastery.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Depth of Practice: Students do the cognitive work at the depth required for mastery.",stability:"New",construct:"Instructional Delivery",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Checks for Understanding: The teacher deliberately checks for understanding throughout the lesson.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Monitoring: The teacher actively monitors student work by circulating the classroom.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Responding: The teacher makes adjustments in response to student learning.",stability:"New",construct:"Monitoring & Responding to Student Learning",qtype:"Observation Rating (1–4/N/A)"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Praise: Observer records specific, strengths-based praise to share with the teacher.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Area of Growth: Observer identifies the primary area of growth for the teacher.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Previous Action Step: Observer selects the prior observation action step.",stability:"New",construct:"Post-Observation",qtype:"Dropdown Selection"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Next Action Step: Observer selects the action step to assign to the teacher.",stability:"New",construct:"Post-Observation",qtype:"Dropdown Selection"},
+  {inst:"LIFT Content Agnostic Classroom Observation Tool (V9)",wording:"Observation Notes: Observer records evidence and notes gathered during the observation.",stability:"New",construct:"Post-Observation",qtype:"Open-ended"}
+];
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const trunc = (s,n) => { s=String(s||''); return s.length>n?s.slice(0,n)+'…':s; };
+
+function statusBd(s){
+  const map={'Live':'bd-live','In Build':'bd-build','Design Ready':'bd-design'};
+  return `<span class="bd ${map[s]||'bd-na'}">${esc(s||'—')}</span>`;
+}
+function covBd(instr){
+  if(instr&&instr.length) return `<span class="bd bd-covered">✓ Covered</span>`;
+  return `<span class="bd bd-gap">⚠ Gap</span>`;
+}
+function stabBd(s){
+  const map={'Stable':'bd-covered','New':'bd-tea','Revised':'bd-build'};
+  return `<span class="bd ${map[s]||'bd-gray'}">${esc(s||'—')}</span>`;
+}
+function decBd(notes){
+  if(!notes) return `<span class="bd bd-gray">—</span>`;
+  if(notes.includes('APPROVED')) return `<span class="bd bd-approved">Approved 3/26</span>`;
+  if(notes.includes('STAMPED')) return `<span class="bd bd-approved">Stamped 3/26</span>`;
+  if(notes.includes('IN FLUX')) return `<span class="bd bd-flux">In Flux</span>`;
+  if(notes.includes('PENDING')) return `<span class="bd bd-pending">Pending</span>`;
+  if(notes.includes('OPEN')) return `<span class="bd bd-gap">Open</span>`;
+  return `<span class="bd bd-gray">Note</span>`;
+}
+function y1Badge(y){ return y?`<span class="bd bd-y1">Y1</span>`:`<span style="color:var(--text3);font-size:10px">—</span>`; }
+function typeBd(t){ return t==='TEA'?`<span class="bd bd-tea">TEA</span>`:`<span class="bd bd-lift">LIFT</span>`; }
+
+// ═══════════════════════════════════════════
+//  OVERVIEW
+// ═══════════════════════════════════════════
+function renderOverview(){
+  const covered = METRICS.filter(m=>m.instruments&&m.instruments.length>0).length;
+  const pct = Math.round(covered/METRICS.length*100);
+  const decisions = METRICS.filter(m=>m.notes&&(m.notes.includes('IN FLUX')||m.notes.includes('PENDING')||m.notes.includes('OPEN'))).length;
+  document.getElementById('kpi-cov').textContent = covered+'/30';
+  document.getElementById('kpi-dec').textContent = decisions;
+  document.getElementById('tc-d').textContent = decisions;
+
+  // instrument table (first 18)
+  document.getElementById('ov-inst-body').innerHTML = INSTRUMENTS.slice(0,18).map(i=>`
+    <tr>
+      <td class="nm trunc" style="max-width:210px">${esc(i.name)}</td>
+      <td class="mut">${esc(i.cat)}</td>
+      <td class="mut">${esc(i.tier)}</td>
+      <td class="mut" style="font-size:10px">${esc(i.platform)}</td>
+      <td>${i.metrics&&i.metrics.length?`<span class="bd bd-covered">${i.metrics.length} metric${i.metrics.length>1?'s':''}</span>`:`<span class="bd bd-gap">None</span>`}</td>
+    </tr>`).join('') + `<tr><td colspan="5" style="text-align:center;padding:8px 12px;font-size:11px;color:var(--text3)">… and ${INSTRUMENTS.length-18} more — see Instruments tab</td></tr>`;
+
+  // milestone bars
+  const ms={};
+  METRICS.forEach(m=>{ if(!ms[m.milestone]) ms[m.milestone]=0; ms[m.milestone]++; });
+  const milestoneColors={'Preparation Milestones':'#1d6fb8','LEA Milestones':'#0d7a6b','AP Milestones':'#1a6e39','LIFT Outcomes Milestones':'#5e2d9e','Student Achievement Milestones':'#8a5300'};
+  const maxN=Math.max(...Object.values(ms));
+  document.getElementById('milestone-bars').innerHTML = Object.entries(ms).map(([t,n])=>`
+    <div class="bar-row">
+      <div class="bar-lbl">${esc(t.replace(' Milestones',''))}</div>
+      <div class="bar-n">${n}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/maxN*100)}%;background:${milestoneColors[t]||'#888'}"></div></div>
+    </div>`).join('');
+
+  // flags
+  const flags=[];
+  METRICS.filter(m=>!m.instruments||!m.instruments.length).slice(0,3).forEach(m=>{
+    flags.push({color:'red',title:`No instrument: ${m.tagline}`,desc:'No confirmed data source linked. Coverage gap.'});
+  });
+  METRICS.filter(m=>m.notes&&m.notes.includes('IN FLUX')).slice(0,2).forEach(m=>{
+    flags.push({color:'amber',title:`In flux: ${m.tagline}`,desc:trunc(m.notes.replace('IN FLUX (3/26):','').trim(),100)});
+  });
+  const iiaNote=INSTRUMENTS.find(i=>i.id==='recJ8eBbpvOWB1sFb');
+  if(iiaNote) flags.push({color:'blue',title:'IIA data access pending',desc:'Data export/API access for Safal use pending data sharing agreement resolution.'});
+  document.getElementById('flag-list').innerHTML = flags.slice(0,6).map(f=>`
+    <div class="flag">
+      <div class="flag-dot dot-${f.color}"></div>
+      <div>
+        <div class="flag-title">${esc(f.title)}</div>
+        <div class="flag-desc">${esc(f.desc)}</div>
+      </div>
+    </div>`).join('')||'<div class="empty">No flags</div>';
+}
+
+// ═══════════════════════════════════════════
+//  INSTRUMENTS
+// ═══════════════════════════════════════════
+let _iData=INSTRUMENTS;
+function initInstruments(){
+  const cats=[...new Set(INSTRUMENTS.map(i=>i.cat).filter(Boolean))].sort();
+  cats.forEach(c=>{const o=document.createElement('option');o.textContent=c;document.getElementById('i-cat').appendChild(o);});
+  const plats=[...new Set(INSTRUMENTS.map(i=>i.platform).filter(Boolean))].sort();
+  plats.forEach(p=>{const o=document.createElement('option');o.textContent=p;document.getElementById('i-plat').appendChild(o);});
+  filterI();
+}
+function filterI(){
+  const cat=document.getElementById('i-cat').value;
+  const tier=document.getElementById('i-tier').value;
+  const plat=document.getElementById('i-plat').value;
+  const win=document.getElementById('i-window').value;
+  const q=document.getElementById('i-search').value.toLowerCase();
+  _iData=INSTRUMENTS.filter(i=>{
+    if(cat&&i.cat!==cat) return false;
+    if(tier&&i.tier!==tier) return false;
+    if(plat&&i.platform!==plat) return false;
+    if(win&&!(i.window||[]).includes(win)) return false;
+    if(q&&!JSON.stringify(i).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('i-count').textContent=`${_iData.length} of ${INSTRUMENTS.length}`;
+  const tb=document.getElementById('inst-body');
+  if(!_iData.length){tb.innerHTML='<tr><td colspan="9" class="empty">No instruments match</td></tr>';return;}
+  tb.innerHTML=_iData.map(i=>{
+    const mlist=i.metrics&&i.metrics.length?i.metrics.map(m=>`<div style="font-size:10px;line-height:1.7;color:var(--text2)">${esc(trunc(m,38))}</div>`).join(''):'<span class="mut">—</span>';
+    return `<tr>
+      <td class="nm" style="max-width:220px"><div class="trunc">${esc(i.name)}</div>${i.notes?`<div class="sub trunc">${esc(trunc(i.notes,55))}</div>`:''}</td>
+      <td class="mut">${esc(i.cat)}</td>
+      <td class="mut">${esc(i.tier)}</td>
+      <td class="mut" style="font-size:11px">${esc(i.platform)}</td>
+      <td class="mut">${esc((i.window||[]).join(' / ')||'—')}</td>
+      <td class="mut">${esc(i.by||'—')}</td>
+      <td class="mut" style="font-family:var(--mono);font-size:10px">${esc(i.year||'—')}</td>
+      <td>${mlist}</td>
+      <td class="mut" style="font-size:11px">${esc(i.workstream||'—')}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  METRICS
+// ═══════════════════════════════════════════
+let _mData=METRICS;
+function initMetrics(){
+  const ms=[...new Set(METRICS.map(m=>m.milestone).filter(Boolean))];
+  ms.forEach(t=>{const o=document.createElement('option');o.textContent=t;o.value=t;document.getElementById('m-milestone').appendChild(o);});
+  const toas=[...new Set(METRICS.map(m=>m.toa).filter(Boolean))].sort();
+  toas.forEach(t=>{const o=document.createElement('option');o.textContent=t;o.value=t;document.getElementById('m-toa').appendChild(o);});
+  filterM();
+}
+function filterM(){
+  const ms=document.getElementById('m-milestone').value;
+  const toa=document.getElementById('m-toa').value;
+  const tp=document.getElementById('m-type').value;
+  const cov=document.getElementById('m-cov').value;
+  const y1=document.getElementById('m-y1').value;
+  const q=document.getElementById('m-search').value.toLowerCase();
+  _mData=METRICS.filter(m=>{
+    if(ms&&m.milestone!==ms) return false;
+    if(toa&&m.toa!==toa) return false;
+    if(tp&&m.type!==tp) return false;
+    if(cov==='covered'&&(!m.instruments||!m.instruments.length)) return false;
+    if(cov==='gap'&&m.instruments&&m.instruments.length) return false;
+    if(y1==='true'&&!m.y1) return false;
+    if(q&&!JSON.stringify(m).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('m-count').textContent=`${_mData.length} of ${METRICS.length}`;
+  const tb=document.getElementById('met-body');
+  if(!_mData.length){tb.innerHTML='<tr><td colspan="9" class="empty">No metrics match</td></tr>';return;}
+  tb.innerHTML=_mData.map(m=>{
+    const ilist=m.instruments&&m.instruments.length?m.instruments.map(n=>`<div style="font-size:10px;line-height:1.7;color:var(--text2)">${esc(trunc(n,40))}</div>`).join(''):'<span class="mut">—</span>';
+    return `<tr>
+      <td style="text-align:center">${y1Badge(m.y1)}</td>
+      <td class="nm" style="max-width:190px"><div class="trunc">${esc(m.tagline)}</div></td>
+      <td style="max-width:200px;font-size:11px;color:var(--text2)">${esc(trunc(m.full,85))}</td>
+      <td style="font-size:11px;color:var(--text2);white-space:nowrap">${esc(m.milestone.replace(' Milestones',''))}</td>
+      <td style="font-size:11px;color:var(--text2);white-space:nowrap">${esc(m.toa)}</td>
+      <td>${typeBd(m.type)}</td>
+      <td>${ilist}</td>
+      <td>${covBd(m.instruments)}</td>
+      <td>${decBd(m.notes)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  ITEMS
+// ═══════════════════════════════════════════
+let _itData=ITEMS;
+function initItems(){
+  const insts=[...new Set(ITEMS.map(i=>i.inst).filter(Boolean))].sort();
+  insts.forEach(n=>{const o=document.createElement('option');o.textContent=trunc(n,45);o.value=n;document.getElementById('it-inst').appendChild(o);});
+  const constructs=[...new Set(ITEMS.map(i=>i.construct).filter(Boolean))].sort();
+  constructs.forEach(c=>{const o=document.createElement('option');o.textContent=c;o.value=c;document.getElementById('it-construct').appendChild(o);});
+  const qtypes=[...new Set(ITEMS.map(i=>i.qtype).filter(Boolean))].sort();
+  qtypes.forEach(q=>{const o=document.createElement('option');o.textContent=q;o.value=q;document.getElementById('it-qtype').appendChild(o);});
+  filterIt();
+}
+function filterIt(){
+  const stab=document.getElementById('it-stab').value;
+  const inst=document.getElementById('it-inst').value;
+  const cons=document.getElementById('it-construct').value;
+  const qt=document.getElementById('it-qtype').value;
+  const q=document.getElementById('it-search').value.toLowerCase();
+  _itData=ITEMS.filter(i=>{
+    if(stab&&i.stability!==stab) return false;
+    if(inst&&i.inst!==inst) return false;
+    if(cons&&i.construct!==cons) return false;
+    if(qt&&i.qtype!==qt) return false;
+    if(q&&!((i.wording||'').toLowerCase().includes(q)||(i.inst||'').toLowerCase().includes(q)||(i.construct||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('it-count').textContent=`${_itData.length} of ${ITEMS.length}`;
+  const tb=document.getElementById('item-body');
+  if(!_itData.length){tb.innerHTML='<tr><td colspan="5" class="empty">No items match</td></tr>';return;}
+  tb.innerHTML=_itData.map(i=>`
+    <tr>
+      <td class="nm" style="max-width:170px;font-size:11px"><div class="trunc-sm">${esc(i.inst)}</div></td>
+      <td><div class="item-wording">${esc(trunc(i.wording,100))}</div><div class="item-construct">${esc(i.construct||'')}</div></td>
+      <td class="mut" style="font-size:11px">${esc(i.construct||'—')}</td>
+      <td class="mut" style="font-size:11px;white-space:nowrap">${esc(i.qtype||'—')}</td>
+      <td>${stabBd(i.stability)}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  DECISIONS
+// ═══════════════════════════════════════════
+function renderDecisions(){
+  const items=[];
+  METRICS.filter(m=>m.notes&&m.notes.trim()).forEach(m=>{
+    const isOpen=m.notes.includes('IN FLUX')||m.notes.includes('PENDING')||m.notes.includes('OPEN');
+    const isGap=!m.instruments||!m.instruments.length;
+    items.push({title:m.tagline,body:m.notes.trim(),source:`FOI Metric · ${m.milestone}`,badge:decBd(m.notes),priority:isOpen?0:1});
+  });
+  INSTRUMENTS.filter(i=>i.notes&&i.notes.trim()).forEach(i=>{
+    items.push({title:i.name,body:i.notes.trim(),source:`Instrument · ${i.cat}`,badge:`<span class="bd bd-gray">Note</span>`,priority:2});
+  });
+  items.sort((a,b)=>a.priority-b.priority);
+  const el=document.getElementById('dec-list');
+  el.innerHTML=items.map(d=>`
+    <div class="dec-item">
+      <div class="dec-header"><div class="dec-title">${esc(d.title)}</div>${d.badge}</div>
+      <div class="dec-body">${esc(d.body)}</div>
+      <div class="dec-meta">Source: ${esc(d.source)}</div>
+    </div>`).join('')||'<div class="empty">No decisions logged</div>';
+}
+
+// ═══════════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════════
+const panelInited={};
+function show(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');
+  btn.classList.add('on');
+  if(!panelInited[name]){
+    panelInited[name]=true;
+    if(name==='instruments') initInstruments();
+    if(name==='metrics') initMetrics();
+    if(name==='items') initItems();
+    if(name==='decisions') renderDecisions();
+  }
+}
+
+// INIT
+renderOverview();
+panelInited['overview']=true;
+</script>
+</body>
+</html>
